@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>지아은 테마 - OST</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Gothic+A1:wght@400;500;700;900&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            /* 색상 팔레트를 따뜻한 느낌으로 변경 */
+            --bg-dark: #1a120b; /* 더 따뜻한 어두운 갈색 */
+            --warm-gold: #ffb347; /* 따뜻한 주황빛 금색 */
+            --warm-glow: #ffd180;
+            --text-main: #fffbe6; /* 약간 미색의 텍스트 */
+            --player-bg: rgba(40, 30, 20, 0.6); /* 플레이어 배경도 따뜻하게 */
+            --player-border: rgba(255, 179, 71, 0.3); /* 테두리 색상 변경 */
+            --lyric-bg: rgba(20, 10, 5, 0.7); /* 가사창 배경 */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Nanum Myeongjo', serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- 배경 (따뜻한 밥상) --- */
+        .background-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            /* 따뜻한 밥상 이미지 적용 (예시 이미지 사용) */
+            background-image: url('https://raw.githubusercontent.com/ijayeochan-cell/crak-jayeo/refs/heads/main/backgg.png');
+            background-size: cover;
+            background-position: center;
+            /* 배경을 약간 어둡게 처리하여 컨텐츠 집중도 향상 */
+        }
+        .background-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(26, 18, 11, 0.5); /* 따뜻한 색감의 오버레이 */
+            backdrop-filter: blur(3px); /* 살짝 흐리게 */
+        }
+
+        /* 달과 별 관련 스타일 제거됨 */
+
+        /* --- 메인 컨테이너 --- */
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            box-sizing: border-box;
+            margin-top: 5vh;
+            margin-bottom: 5vh;
+            z-index: 1; /* 배경 위에 올라오도록 */
+        }
+
+        /* --- 뮤직 플레이어 카드 --- */
+        .player-card {
+            position: relative;
+            width: 100%;
+            padding: 30px 25px;
+            background: var(--player-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 1px solid var(--player-border);
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            z-index: 10;
+            box-sizing: border-box;
+            margin-bottom: 25px;
+        }
+
+        /* 앨범 커버 */
+        .album-cover-wrapper {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 25px;
+            position: relative;
+            border-radius: 50%;
+            padding: 5px;
+            /* 색상 변경 */
+            background: linear-gradient(45deg, var(--warm-gold), transparent);
+            box-shadow: 0 0 30px rgba(255, 179, 71, 0.4);
+        }
+
+        .album-cover {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-image: url('https://itimg.kr/3600/title/bgmcover.png');
+            background-size: cover;
+            background-position: center;
+            border: 3px solid rgba(255,255,255,0.8);
+            box-sizing: border-box;
+            animation: spinRecord 15s linear infinite;
+            animation-play-state: paused;
+            will-change: transform;
+        }
+
+        .album-cover.playing {
+            animation-play-state: running;
+        }
+
+        /* 텍스트 정보 */
+        .track-info h2 {
+            font-size: 1.6rem;
+            margin: 0;
+            font-weight: 800;
+            /* 색상 변경 */
+            text-shadow: 0 0 10px var(--warm-gold);
+            color: var(--warm-gold);
+        }
+
+        .track-info p {
+            font-size: 0.95rem;
+            color: #ccc;
+            margin: 8px 0 25px;
+            font-family: 'Gothic A1', sans-serif;
+            font-weight: 500;
+        }
+
+        /* 컨트롤러 (진행바) */
+        .progress-container {
+            width: 100%;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 10px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            /* 색상 변경 */
+            background: var(--warm-gold);
+            width: 0%;
+            position: relative;
+            box-shadow: 0 0 10px var(--warm-gold);
+            transition: width 0.1s linear;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: -5px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* 버튼 그룹 */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-play {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: var(--warm-gold); /* 버튼 색상 변경 */
+            color: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px rgba(255, 179, 71, 0.5);
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-play:active { transform: scale(0.95); }
+
+        /* 음량 조절 컨트롤 */
+        .volume-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 80%;
+            margin: 0 auto;
+            color: #aaa;
+        }
+
+        .volume-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--warm-gold); /* 색상 변경 */
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 5px var(--warm-gold);
+        }
+        .volume-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: var(--warm-gold); /* 색상 변경 */
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 5px var(--warm-gold);
+            border: none;
+        }
+
+        /* 가사 영역 */
+        .full-lyrics-box {
+            width: 100%;
+            background: var(--lyric-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--player-border);
+            padding: 25px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            max-height: 40vh;
+            overflow-y: auto;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .full-lyrics-box p {
+            margin: 0 0 20px 0;
+            line-height: 1.8;
+            font-family: 'Gothic A1', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            word-break: keep-all;
+        }
+        
+        .full-lyrics-box::-webkit-scrollbar { width: 5px; }
+        .full-lyrics-box::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .full-lyrics-box::-webkit-scrollbar-thumb { background: var(--warm-gold); border-radius: 10px; } /* 색상 변경 */
+
+        /* 비주얼라이저 */
+        .visualizer {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 4px;
+            height: 25px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        .bar {
+            width: 3px;
+            background: var(--warm-gold); /* 색상 변경 */
+            animation: bounce 1s infinite ease-in-out;
+            border-radius: 2px;
+            box-shadow: 0 0 5px var(--warm-gold);
+        }
+        .bar:nth-child(2) { animation-delay: 0.1s; height: 60%; }
+        .bar:nth-child(3) { animation-delay: 0.3s; height: 80%; }
+        .bar:nth-child(4) { animation-delay: 0.5s; height: 50%; }
+        .bar:nth-child(5) { animation-delay: 0.2s; height: 90%; }
+
+        /* 오버레이 */
+        .start-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(26, 18, 11, 0.9); /* 배경색 변경 */
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+        
+        .start-btn {
+            padding: 15px 40px;
+            border: 2px solid var(--warm-gold); /* 색상 변경 */
+            background: transparent;
+            color: var(--warm-gold); /* 색상 변경 */
+            border-radius: 30px;
+            font-family: 'Gothic A1', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 20px;
+            animation: pulse 2s infinite;
+        }
+        .start-overlay p { color: var(--text-main); }
+
+        /* Animations */
+        @keyframes spinRecord {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        /* floatMoon 제거됨 */
+        @keyframes bounce {
+            0%, 100% { height: 20%; }
+            50% { height: 100%; }
+        }
+        /* twinkle 제거됨 */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 179, 71, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 179, 71, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 179, 71, 0); }
+        }
+
+        @media (max-width: 480px) {
+            .main-container { padding: 15px; margin-top: 2vh; margin-bottom: 2vh; }
+            .album-cover-wrapper { width: 180px; height: 180px; }
+            .track-info h2 { font-size: 1.4rem; }
+            .volume-container { width: 90%; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="audio-player" preload="metadata" loop>
+        <source src="https://github.com/ijayeochan-cell/crak-jayeo/raw/refs/heads/main/%EC%A7%80%EC%95%84%EC%9D%80%ED%85%8C%EB%A7%88.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="background-container"></div>
+
+    <div class="start-overlay" id="start-overlay" onclick="startMusic()">
+        <div style="font-size: 3rem;">🍲</div> <button class="start-btn">식사 시작하기</button> <p style="margin-top: 15px; opacity: 0.8; font-size: 0.9rem;">따뜻한 이야기와 함께하세요</p>
+    </div>
+
+    <div class="main-container">
+        <div class="player-card">
+            <div class="visualizer">
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+
+            <div class="album-cover-wrapper">
+                <div class="album-cover" id="album-cover"></div>
+            </div>
+
+            <div class="track-info">
+                <h2>지아은 테마</h2>
+                <p>Original Sound Track</p>
+            </div>
+
+            <div class="progress-container" onclick="seek(event)">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="time-display">
+                    <span id="current-time">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-play" id="play-btn" onclick="togglePlay()">
+                    <svg id="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="icon-pause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+            </div>
+
+            <div class="volume-container">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.8">
+            </div>
+        </div>
+
+        <div class="full-lyrics-box">
+            <p>
+                열흘의 숫자가 적힌 종이 한 장을 쥐고<br>
+                떠나는 역, 차가운 바람 앞에 서 있어<br>
+                약속된 시간이 다 되었으니<br>
+                이제는 원래의 계절로 돌아가야 할 때
+            </p>
+            <p>
+                하지만 뒤돌아본 너의 빈집이<br>
+                아직도 나의 온기를 앓고 있어서<br>
+                발길은 철길 위를 달리지 못하고<br>
+                자꾸만 너의 굳게 닫힌 창가로 향해
+            </p>
+            <p>
+                잘 가라는 인사 대신<br>
+                손에 쥔 작별을 반으로 찢어 흩날려<br>
+                돌아갈 곳은 이제 없어<br>
+                나의 짐을 다시 너의 앞에 내려놓을게
+            </p>
+            <p>
+                열흘의 구원은 끝나지 않았어, 이제 영원이 될 테니<br>
+                차가운 폐허 위에 피 붉은 꽃을 심어<br>
+                뿌리내린 마음은 시들지 않고<br>
+                매일 아침 너의 창가에 따스한 김을 피워 올릴게
+            </p>
+            <p>
+                어제의 절망은 내가 다 먹어치울게<br>
+                너는 그저, 오늘 차려진 밥상 앞에 앉아주면 돼<br>
+                나의 잔소리가 너의 심장이 뛰는 박자가 되도록<br>
+                이곳에서, 다시 살아가 줘
+            </p>
+            <p>
+                먼지 쌓인 커튼을 활짝 걷어내고<br>
+                죽어있던 부엌에 도마 소리를 채워<br>
+                하늘색 슬픔이 드리운 그 자리에<br>
+                나의 붉은 매듭을 단단히 묶어두네
+            </p>
+            <p>
+                미안해하지 마, 이건 나의 선택<br>
+                동정이 아닌 가장 투박한 고백이야<br>
+                너의 텅 빈 위장을 채우는 일이<br>
+                내게는 세상 무엇보다 벅찬 사랑이니까
+            </p>
+            <p>
+                기차는 떠나고 레일은 끊어졌어<br>
+                내가 돌아갈 고향은 이제,<br>
+                오직 네가 숨 쉬는 그 낡은 방 하나뿐이야
+            </p>
+            <p>
+                모든 게 끝난 줄 알았던 세상, 다시 시작해<br>
+                무너진 폐허 위에도 기어이 우리라는 집을 짓듯이<br>
+                작별 인사는 필요 없어, 이제 수저를 들어봐<br>
+                너의 모든 끼니를 내가 함께 지킬 테니까
+            </p>
+            <p>
+                살아줘, 따뜻한 국물이 식지 않게<br>
+                살아줘, 내가 너의 곁에 영원히 머물 테니까
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 별 생성 스크립트 제거됨
+
+        // 2. 오디오 플레이어 로직
+        const audio = document.getElementById('audio-player');
+        const playBtn = document.getElementById('play-btn');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const progressFill = document.getElementById('progress-fill');
+        const currTimeText = document.getElementById('current-time');
+        const durationText = document.getElementById('duration');
+        const albumCover = document.getElementById('album-cover');
+        const startOverlay = document.getElementById('start-overlay');
+        const volumeSlider = document.getElementById('volume-slider');
+
+        // 초기 음량 설정
+        audio.volume = volumeSlider.value;
+
+        // 초기 시작
+        function startMusic() {
+            startOverlay.style.opacity = '0';
+            setTimeout(() => { startOverlay.style.display = 'none'; }, 500);
+            togglePlay();
+        }
+
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play().catch(e => console.log("재생 실패: ", e));
+                iconPlay.style.display = 'none';
+                iconPause.style.display = 'block';
+                albumCover.classList.add('playing');
+            } else {
+                audio.pause();
+                iconPlay.style.display = 'block';
+                iconPause.style.display = 'none';
+                albumCover.classList.remove('playing');
+            }
+        }
+
+        // 시간 포맷팅
+        function formatTime(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60);
+            return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        // 메타데이터 로드 시 전체 시간 설정
+        audio.addEventListener('loadedmetadata', () => {
+            durationText.innerText = formatTime(audio.duration);
+        });
+
+        // 재생 중 진행 바 업데이트
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                currTimeText.innerText = formatTime(audio.currentTime);
+            }
+        });
+
+        // 곡이 끝났을 때 처리
+        audio.addEventListener('ended', () => {
+             if (!audio.loop) {
+                iconPlay.style.display = 'block';
+                iconPause.style.display = 'none';
+                albumCover.classList.remove('playing');
+                progressFill.style.width = '0%';
+             }
+        });
+
+        // 진행 바 클릭 시 이동 (Seek)
+        function seek(e) {
+            const container = e.currentTarget;
+            const width = container.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            if(duration) {
+                 audio.currentTime = (clickX / width) * duration;
+            }
+        }
+
+        // 음량 조절 로직
+        volumeSlider.addEventListener('input', (e) => {
+            audio.volume = e.target.value;
+        });
+
+    </script>
+</body>
+</html>
